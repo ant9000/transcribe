@@ -25,13 +25,13 @@ pip install "torchcodec >= 0.3.0"
 
 # Usage
 
-Can be used from the command line, as a standalone tool:
+Can be used from the command line as a standalone tool; see help with:
 
 ```
-python3 transcribe.py audio [audio ...]
+python3 transcribe.py --help
 ```
 
-Transcribed texts are written together with the original input files, with .txt extension.
+Transcribed texts are written together with the original input files, with .txt or .json extension depending on command line options.
 
 Or can be used as a library in Python3 code:
 

@@ -35,20 +35,34 @@ def transcribe(audio, fast=True, tstamp=False):
 
 if __name__ == "__main__":
 
-    import os, sys, json
-    if len(sys.argv) == 1:
-        print(f"Usage: {os.path.basename(__file__)} audiofile [audiofile...]")
+    import argparse, os, sys, json
+
+    parser = argparse.ArgumentParser(description="Fast audio transcriber tool")
+    parser.add_argument("-a", "--accurate", dest="fast", action="store_false", help="use a larger and more accurate model")
+    parser.add_argument("-t", "--timestamp", action="store_true", help="also generate word by word timestamps")
+    parser.add_argument('audiofile', nargs='+')
+    args = parser.parse_args()
+
+    missing = []
+    for audiofile in args.audiofile:
+        if not os.path.isfile(audiofile):
+            missing.append(audiofile)
+    if missing:
+        print("Not existing: {', '.join(missing)}")
         sys.exit(1)
 
-    audio = [a for a in sys.argv[1:] if os.path.isfile(a)]
-    decoded = transcribe(audio)
-    for f, t in zip(audio, decoded):
-        base = os.path.splitext(f)[0]
-        name = f"{base}.txt"
+    decoded = transcribe(args.audiofile, args.fast, args.timestamp)
+    ext = args.timestamp and "json" or "txt"
+    for a, t in zip(args.audiofile, decoded):
+        base = os.path.splitext(a)[0]
+        name = f"{base}.{ext}"
         counter = 0
         while os.path.exists(name):
-            name = f"{base}_{counter}.txt"
+            name = f"{base}_{counter}.{ext}"
             counter += 1
         with open(name, "w") as out:
-            out.write(t)
-        print(f"Wrote transcript of {f} to {name}.")
+            if args.timestamp:
+                out.write(json.dumps(t))
+            else:
+                out.write(t)
+        print(f"Wrote transcript of {a} to {name}.")
